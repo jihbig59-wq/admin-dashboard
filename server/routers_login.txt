@@ -1,0 +1,20 @@
+    login: publicProcedure
+      .input(z.object({ email: z.string(), password: z.string() }))
+      .mutation(async ({ input }) => {
+        const { data, error } = await supabase
+          .from("User")
+          .select("*")
+          .eq("email", input.email)
+          .eq("password", input.password)
+          .single();
+
+        if (error || !data) {
+          throw new TRPCError({ code: "UNAUTHORIZED", message: "بيانات الدخول غير صحيحة" });
+        }
+
+        return {
+          success: true,
+          user: data,
+          token: "user-token",
+        };
+      }),
